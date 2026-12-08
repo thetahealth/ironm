@@ -712,17 +712,10 @@ class IronMAgent:
     def load_llm_clients(cls, models: dict[str, Any]) -> dict[str, Any]:
         """告诉 mirobody 网页可以选哪些模型。
 
-        mirobody 的网页先取 /api/models 的第一项作为默认模型，列表为空就无法提问；这个列表由这里
-        返回的名字决定。iron-m 实际用哪个模型由 config/models.yaml 按环节配置，与网页上选哪项无关，
-        所以只报和我们用同一个密钥的那几项（都没有时报全部，保证网页能提问）。
+        mirobody 的网页先取 /api/models 的第一项作为默认模型，列表为空就无法提问。作答用每个人自己填的
+        模型（§167），网页上选哪项不影响回答，所以全部报上去，由 mirobody 按 key 填没填筛（§361）。
         """
-        ours = load_models().stages["compose"].api_key_env
-        same = {
-            n: "iron-m"
-            for n, e in models.items()
-            if isinstance(e, Mapping) and e.get("api_key") == ours
-        }
-        return same or dict.fromkeys(models, "iron-m")
+        return dict.fromkeys(models, "iron-m")
 
     async def _own_llm(self, user_id: str) -> TurnLLM | None:
         """这个人自己填的模型（§167，没有默认模型）；没填返回 None，读不到设置时抛出。"""

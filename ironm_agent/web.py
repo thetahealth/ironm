@@ -15,7 +15,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from ironm_agent import imports, weather
@@ -945,6 +945,12 @@ async def get_brief(
 @router.get("/iron/")
 async def index() -> FileResponse:
     return FileResponse(WEB_DIR / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+@router.get("/", include_in_schema=False)
+async def root() -> RedirectResponse:
+    """根路径进 IronM，不进底座页面（§361）；只跳 / 本身，底座其他页面照旧。"""
+    return RedirectResponse("/iron/")
 
 
 # 文件名里带版本号的（musclemap-v1.json）内容不会变：浏览器缓存一周，不再重新下载
