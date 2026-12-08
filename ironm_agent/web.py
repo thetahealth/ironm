@@ -421,7 +421,13 @@ async def get_draft(
     d = await store.draft(user_id, draft_id)
     if d is None:
         raise HTTPException(404, "这份预览不存在")
-    return {"draft": d.json()}
+    out: dict[str, Any] = {"draft": d.json()}
+    if d.kind == "plan" and d.state == "pending" and d.content.get("edits"):  # 卡片上改过（§354）：刷新后按改过的重出卡片
+        from ironm_agent.render import plan_card_data
+
+        stored = await store.plan(user_id)
+        out["card"] = plan_card_data(d, stored.plan if stored else None)
+    return out
 
 
 def _stale(e: StaleDraft) -> HTTPException:
