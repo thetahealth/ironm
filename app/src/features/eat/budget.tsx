@@ -95,8 +95,9 @@ const s = StyleSheet.create({
   row: { flexDirection: "row" },
   stack: { gap: space.s },
   budget: { flexDirection: "row", gap: 14 },
-  energy: { width: 30, minHeight: 140, alignSelf: "stretch", justifyContent: "flex-end", padding: 3, backgroundColor: "#3a1e08", borderWidth: 1, borderRadius: 14, borderColor: color.wood },
-  energyFill: { backgroundColor: color.accent, borderWidth: 1, borderColor: "#2e5410", borderTopColor: "#b7e86a", borderTopWidth: 1 },
+  energy: { width: 30, minHeight: 140, alignSelf: "stretch", overflow: "hidden", backgroundColor: "#3a1e08", borderWidth: 1, borderRadius: 14, borderColor: color.wood },
+  // 卡片由右侧内容决定高度，百分比填充不能参与滚动容器的高度测量。
+  energyFill: { position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: color.accent },
   main: { flex: 1, minWidth: 0, gap: 6 },
   label: { fontSize: 13, letterSpacing: 1 },
   bigNum: { fontSize: 32, lineHeight: 40 },  // "今天还能吃"的数字（11-06："卡路里字太大了"：48 → 32，同网页）
